@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+
+    <card>
+        <title lang="de-DE">Allgemein</title>
+        <title lang="en-GB">General</title>
+        <title lang="fr-FR">Général</title>
+
+        <input-field type="bool">
+            <name>enabled</name>
+            <label lang="de-DE">KI-Chatbot-Tracking aktivieren</label>
+            <label lang="en-GB">Enable AI chatbot tracking</label>
+            <label lang="fr-FR">Activer le suivi des chatbots IA</label>
+            <defaultValue>false</defaultValue>
+            <helpText lang="de-DE">Standardmäßig aus. Pro Verkaufskanal überschreibbar. Nur Abrufe von KI-Chatbots (z. B. ChatGPT-User, Claude-User, Perplexity-User) werden an Matomo gemeldet, keine Besucher.</helpText>
+            <helpText lang="en-GB">Off by default. Can be overridden per sales channel. Only requests of AI chatbots (e.g. ChatGPT-User, Claude-User, Perplexity-User) are reported to Matomo, never visitors.</helpText>
+            <helpText lang="fr-FR">Désactivé par défaut. Modifiable par canal de vente. Seules les requêtes de chatbots IA (p. ex. ChatGPT-User, Claude-User, Perplexity-User) sont transmises à Matomo, jamais les visiteurs.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title lang="de-DE">Matomo</title>
+        <title lang="en-GB">Matomo</title>
+        <title lang="fr-FR">Matomo</title>
+
+        <input-field type="text">
+            <name>matomoUrl</name>
+            <label lang="de-DE">Matomo-URL</label>
+            <label lang="en-GB">Matomo URL</label>
+            <label lang="fr-FR">URL de Matomo</label>
+            <helpText lang="de-DE">Adresse der Matomo-Installation, z. B. https://matomo.example.com (ohne /matomo.php). Erforderlich ab Matomo 5.8 mit AI-Chatbot-Berichten.</helpText>
+            <helpText lang="en-GB">Address of the Matomo installation, e.g. https://matomo.example.com (without /matomo.php). Requires Matomo 5.8 or newer for the AI chatbot reports.</helpText>
+            <helpText lang="fr-FR">Adresse de l'installation Matomo, p. ex. https://matomo.example.com (sans /matomo.php). Nécessite Matomo 5.8 ou plus récent pour les rapports chatbots IA.</helpText>
+        </input-field>
+
+        <input-field type="int">
+            <name>siteId</name>
+            <label lang="de-DE">Matomo-Site-ID</label>
+            <label lang="en-GB">Matomo site ID</label>
+            <label lang="fr-FR">ID de site Matomo</label>
+            <helpText lang="de-DE">Numerische ID der Website in Matomo.</helpText>
+            <helpText lang="en-GB">Numeric ID of the website in Matomo.</helpText>
+            <helpText lang="fr-FR">ID numérique du site web dans Matomo.</helpText>
+        </input-field>
+
+        <input-field type="float">
+            <name>timeout</name>
+            <label lang="de-DE">Timeout in Sekunden</label>
+            <label lang="en-GB">Timeout in seconds</label>
+            <label lang="fr-FR">Délai d'attente en secondes</label>
+            <defaultValue>2</defaultValue>
+            <helpText lang="de-DE">Maximale Wartezeit auf Matomo. Gesendet wird erst nach der Auslieferung der Seite, der Chatbot wartet nie darauf.</helpText>
+            <helpText lang="en-GB">Maximum time to wait for Matomo. The request is sent after the page has been delivered, the chatbot never waits for it.</helpText>
+            <helpText lang="fr-FR">Temps d'attente maximal de Matomo. L'envoi a lieu après la livraison de la page, le chatbot n'attend jamais.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title lang="de-DE">Filter</title>
+        <title lang="en-GB">Filters</title>
+        <title lang="fr-FR">Filtres</title>
+
+        <input-field type="textarea">
+            <name>additionalUserAgents</name>
+            <label lang="de-DE">Zusätzliche User-Agents</label>
+            <label lang="en-GB">Additional user agents</label>
+            <label lang="fr-FR">User-agents supplémentaires</label>
+            <helpText lang="de-DE">Ein Eintrag pro Zeile. Ergänzt die Standardliste (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Gemini-Deep-Research, Google-NotebookLM, Google-GeminiNotebook). Matomo verwirft Bots, die es nicht kennt.</helpText>
+            <helpText lang="en-GB">One entry per line. Extends the default list (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Gemini-Deep-Research, Google-NotebookLM, Google-GeminiNotebook). Matomo discards bots it does not know.</helpText>
+            <helpText lang="fr-FR">Une entrée par ligne. Complète la liste par défaut (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Gemini-Deep-Research, Google-NotebookLM, Google-GeminiNotebook). Matomo ignore les bots qu'il ne connaît pas.</helpText>
+        </input-field>
+
+        <input-field type="textarea">
+            <name>ignoredUserAgents</name>
+            <label lang="de-DE">Ignorierte User-Agents</label>
+            <label lang="en-GB">Ignored user agents</label>
+            <label lang="fr-FR">User-agents ignorés</label>
+            <helpText lang="de-DE">Ein Eintrag pro Zeile. Diese Kennungen werden nie gemeldet, auch wenn sie in der Standardliste stehen.</helpText>
+            <helpText lang="en-GB">One entry per line. These identifiers are never reported, even if they are on the default list.</helpText>
+            <helpText lang="fr-FR">Une entrée par ligne. Ces identifiants ne sont jamais transmis, même s'ils figurent dans la liste par défaut.</helpText>
+        </input-field>
+
+        <input-field type="textarea">
+            <name>excludedPaths</name>
+            <label lang="de-DE">Ausgeschlossene Pfade</label>
+            <label lang="en-GB">Excluded paths</label>
+            <label lang="fr-FR">Chemins exclus</label>
+            <defaultValue>/admin
+/api
+/store-api
+/_wdt
+/_profiler
+/widgets
+/account
+/checkout</defaultValue>
+            <helpText lang="de-DE">Ein Pfad-Präfix pro Zeile (z. B. /checkout). Wird auch mit Sprach- oder Domain-Präfix wie /de geprüft. Hinweis: Eine Änderung ersetzt die Standardliste vollständig.</helpText>
+            <helpText lang="en-GB">One path prefix per line (e.g. /checkout). Also checked with a language or domain prefix such as /de. Note: a change replaces the default list completely.</helpText>
+            <helpText lang="fr-FR">Un préfixe de chemin par ligne (p. ex. /checkout). Vérifié aussi avec un préfixe de langue ou de domaine comme /de. Remarque : une modification remplace entièrement la liste par défaut.</helpText>
+        </input-field>
+    </card>
+
+</config>

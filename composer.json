@@ -1,0 +1,49 @@
+{
+    "name": "wsc/wsc-plugin-sw-matomo",
+    "description": "WSC | Matomo AI Tracking: reports requests of AI chatbots (ChatGPT-User, Claude-User, Perplexity-User ...) to Matomo server-side, including HTTP cache hits",
+    "version": "2026.12.1",
+    "type": "shopware-platform-plugin",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Christian Säum",
+            "email": "Christian.Saeum@Web-SEO-Consulting.eu"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "WSC\\WSCPluginSWMatomo\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WSC\\WSCPluginSWMatomo\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "installer-name": "wsc_swplugin_matomo",
+        "description": {
+            "de-DE": "Meldet Abrufe von KI-Chatbots (ChatGPT-User, Claude-User, Perplexity-User ...) serverseitig an Matomo (HTTP Tracking API), auch wenn die Seite aus dem HTTP-Cache kommt. Standardmäßig aus, pro Verkaufskanal schaltbar.",
+            "en-GB": "Reports requests of AI chatbots (ChatGPT-User, Claude-User, Perplexity-User ...) server-side to Matomo (HTTP Tracking API), even when the page is served from the HTTP cache. Off by default, switchable per sales channel."
+        },
+        "label": {
+            "de-DE": "WSC | Matomo AI-Tracking",
+            "en-GB": "WSC | Matomo AI Tracking"
+        },
+        "shopware-plugin-class": "WSC\\WSCPluginSWMatomo\\WSCPluginSWMatomo",
+        "supportLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu/support",
+            "en-GB": "https://www.Web-SEO-Consulting.eu/support",
+            "fr-FR": "https://www.Web-SEO-Consulting.eu/support"
+        },
+        "manufacturerLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu",
+            "en-GB": "https://www.Web-SEO-Consulting.eu",
+            "fr-FR": "https://www.Web-SEO-Consulting.eu"
+        }
+    },
+    "require": {
+        "php": ">=8.3",
+        "shopware/core": "~6.7.0"
+    }
+}
