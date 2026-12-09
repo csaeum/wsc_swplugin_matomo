@@ -3,7 +3,7 @@
 Quellcode wird hier editiert und per `rsync` nach DDEV gespiegelt, nie im DDEV bearbeitet:
 
 ```bash
-rsync -a --delete --exclude='.git' --exclude='issues' ./ ~/Entwicklungsumgebung/ddev/sw6-matomo/custom/plugins/wsc_swplugin_matomo/
+rsync -a --delete --exclude='.git' ./ ~/Entwicklungsumgebung/ddev/sw6-matomo/custom/plugins/wsc_swplugin_matomo/
 cd ~/Entwicklungsumgebung/ddev/sw6-matomo
 ddev exec bin/console plugin:refresh
 ddev exec bin/console plugin:install --activate WSCPluginSWMatomo

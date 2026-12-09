@@ -1,6 +1,6 @@
 # Projekt: WSC Shopware Matomo AI-Chatbot-Tracking
 
-**Repository:** `SW-Plugins/wsc_swplugin_matomo` (Forgejo)
+**Repository:** `SW-Plugins/wsc_swplugin_matomo` (Forgejo, http://forgejo-git.localdomain/SW-Plugins/wsc_swplugin_matomo; Issues #1–#7, alle geschlossen)
 **Autor:** Christian Säum – Christian.Saeum@Web-SEO-Consulting.eu
 **Lizenz:** AGPL-3.0-or-later (base.md)
 **Shopware:** 6.7.16.1 (aus `composer.lock` des DDEV-Shops `sw6-plugin`), PHP 8.4
@@ -93,7 +93,7 @@ Nur Haupt-Request, GET, kein XHR, Sales-Channel-Header vorhanden (= Storefront),
 - Mindestversion Matomo (5.7 laut Doku vs. 5.8 laut Vorgabe).
 - Varnish-Test nur mit echter Instanz; bis dahin VCL als ungetestet gekennzeichnet.
 - URL und Site-ID der echten Matomo-Instanz (Abschlusstest, bis dahin nur Mock).
-- Forgejo: Die Organisation/das Repo `SW-Plugins/wsc_swplugin_matomo` existiert laut MCP nicht, Issues liegen deshalb unter `issues/`. CI (`.forgejo`, `.github`) und Mirror sind laut git.md erst nach Rückfrage einzurichten.
+- CI (`.forgejo`, `.github`), GitHub-Mirror und Release-Workflow sind laut git.md erst nach Rückfrage einzurichten.
 
 ## Teststrategie
 
@@ -117,6 +117,6 @@ Nur Haupt-Request, GET, kein XHR, Sales-Channel-Header vorhanden (= Storefront),
 ## Deployment ins DDEV
 
 ```
-rsync -av --exclude='.git' --exclude='issues' /home/csaeum/Entwicklungsumgebung/Forgejou/SW-Plugins/wsc_swplugin_matomo/ /home/csaeum/Entwicklungsumgebung/ddev/sw6-plugin/custom/plugins/wsc_swplugin_matomo/
+rsync -av --exclude='.git' /home/csaeum/Entwicklungsumgebung/Forgejou/SW-Plugins/wsc_swplugin_matomo/ /home/csaeum/Entwicklungsumgebung/ddev/sw6-plugin/custom/plugins/wsc_swplugin_matomo/
 cd /home/csaeum/Entwicklungsumgebung/ddev/sw6-plugin && ddev exec bin/console plugin:refresh && ddev exec bin/console plugin:install --activate WSCPluginSWMatomo && ddev exec bin/console cache:clear
 ```
