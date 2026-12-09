@@ -1,10 +1,10 @@
 # Dokumentation (README, docs/) und Varnish-Hinweise
 
-**Status:** offen
+**Status:** geschlossen
 
 ## Ziel
 README, docs/setup.md, docs/architecture.md, docs/varnish.md (VCL-Snippet pass für KI-UAs, als ungetestet markiert), STATUS.md.
 
 ## Akzeptanzkriterien
-- [ ] Installation, Konfiguration, Cache-Verhalten beschrieben
-- [ ] Varnish: klar, was gilt und was ungetestet ist
+- [x] Installation, Konfiguration, Cache-Verhalten beschrieben
+- [x] Varnish: klar, was gilt und was ungetestet ist

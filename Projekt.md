@@ -53,7 +53,7 @@ Aufbau laut `vendor/shopware/core`: `KernelFactory` → `Kernel` → `HttpCacheK
 
 **Gewählte Variante (robusteste für den Standardfall):** Subscriber auf `BeforeSendResponseEvent` im Plugin, kombiniert mit einem mitgecachten internen Header.
 
-- Begründung: Es ist ein dokumentierter Erweiterungspunkt von Shopware, kein Eingriff in den Kernel oder `index.php`. Ein Codepfad deckt Cache-Treffer, Fehlschläge und Betrieb ohne Cache ab. Normale Besucher kosten nur eine UA-Prüfung (kein DB-, Cache- oder Config-Zugriff), die Konfiguration wird erst für erkannte Bots gelesen.
+- Begründung: Es ist ein dokumentierter Erweiterungspunkt von Shopware, kein Eingriff in den Kernel oder `index.php`. Ein Codepfad deckt Cache-Treffer, Fehlschläge und Betrieb ohne Cache ab. Antworten ohne Marker (Admin, API, Store-API) und Nicht-GET-Requests kosten nichts. Für Storefront-GETs mit User-Agent liest das Plugin die Konfiguration des Sales Channels (Shopware-Config-Cache, kein DB-Zugriff im Normalfall), erst danach wird der UA geprüft, weil zusätzliche UAs pro Sales Channel konfigurierbar sind.
 - Der Sales Channel steht bei Treffern nicht am Request. Deshalb schreibt `kernel.response` die Sales-Channel-ID als Header `X-Wsc-Matomo-Sc` in jede Storefront-Antwort. Der Header wird mitgecacht und im `BeforeSendResponseEvent` immer entfernt (verlässt den Server nie). Er enthält nur die ID, keine Konfiguration; geänderte Plugin-Konfiguration wirkt daher sofort, ohne Cache-Leerung. Antworten ohne Header (Admin, Store-API, Fehlerseiten außerhalb der Storefront) werden nie getrackt.
 - Verworfen: eigener Cache-Layer-Code vor dem Kernel (Shopware bietet keinen Hook, `index.php` ist Projektdatei), und Domain-Lookup per DB im Treffer-Pfad (DB-Last bei jedem Treffer, Domain-Matching dupliziert Shopware-Logik).
 
@@ -61,7 +61,7 @@ Aufbau laut `vendor/shopware/core`: `KernelFactory` → `Kernel` → `HttpCacheK
 
 ### Versand
 
-Payload wird beim `BeforeSendResponseEvent` gebaut (Status, Größe, Serverzeit liegen vor) und in `kernel.terminate` gesendet, also nach der Auslieferung. Fehler (Timeout, 4xx/5xx, Exceptions) nur loggen, nie werfen. Falls `kernel.terminate` bei Cache-Treffern nicht feuert, greift `register_shutdown_function` (wird im Integrationstest geprüft, Ergebnis kommt in die Entscheidungen).
+Payload wird beim `BeforeSendResponseEvent` gebaut (Status, Größe, Serverzeit liegen vor) und in `kernel.terminate` gesendet, also nach der Auslieferung. Fehler (Timeout, 4xx/5xx, Exceptions) nur loggen, nie werfen. Bei Cache-Treffern feuert `kernel.terminate` **nicht** (Symfonys `HttpCache` überspringt die Listener, im Integrationstest bestätigt: Treffer blieben ohne Fallback ungesendet). Deshalb wird zusätzlich einmalig pro Prozess `register_shutdown_function` registriert; `flush()` ist idempotent. Unter PHP-FPM läuft sie nach `fastcgi_finish_request()`, der Bot wartet nicht.
 
 ### Request-Filter
 
@@ -80,9 +80,16 @@ Nur Haupt-Request, GET, kein XHR, Sales-Channel-Header vorhanden (= Storefront),
 5. `send_image=0` ergänzt gegenüber dem Referenzbundle (klarere Fehlerstatus laut Matomo-Doku).
 6. Unit-Tests nach Muster von `wsc_swplugin_walkeros`: PHPUnit isoliert im DDEV-Container unter `/tmp/phpunit-tools`, nichts im Projekt installiert.
 
+## Ergebnisse der Tests (Stand 2026-12-09)
+
+- Unit: 113 Tests grün, PHPStan Level 8 und PHP-CS-Fixer sauber.
+- Integration (`tests/integration/run.sh`, Mock-Matomo): 36 von 36 grün auf `sw6-matomo` (Shopware 6.7.17), davon echte Cache-Treffer (php -S mit `APP_ENV=prod`), Betrieb ohne Cache, Dev-Shop mit nginx/php-fpm, Matomo nicht erreichbar und langsam.
+- Echt-Matomo: Lokale Matomo-6.0.0-Instanz `matomo-sw`; ChatGPT-User, Claude-User und Perplexity-User wurden als `ai_chatbot` gespeichert, Googlebot und Browser nicht.
+- Grenze: Der Cache-Treffer-Pfad wurde mit `php -S` geprüft. Unter php-fpm war ein Treffer im Dev-Env nicht erzeugbar (Profiler startet die Session, Antworten sind `private`); das Timing unter php-fpm ist nur für den Kernel-Pfad belegt.
+
 ## Offene Punkte
 
-- Muss das Matomo-Plugin BotTracking separat aktiviert werden? (Echt-Test)
+- BotTracking: in Matomo 6.0.0 standardmäßig aktiv. Für ältere Versionen offen.
 - Mindestversion Matomo (5.7 laut Doku vs. 5.8 laut Vorgabe).
 - Varnish-Test nur mit echter Instanz; bis dahin VCL als ungetestet gekennzeichnet.
 - URL und Site-ID der echten Matomo-Instanz (Abschlusstest, bis dahin nur Mock).
