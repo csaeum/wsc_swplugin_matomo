@@ -44,6 +44,11 @@ final class AiBotTrackingSubscriberTest extends TestCase
 
     private int $configReads = 0;
 
+    /**
+     * @var list<\Closure>
+     */
+    private array $deferred = [];
+
     private function subscriber(?LoggerInterface $logger = null, bool $unreachable = false): AiBotTrackingSubscriber
     {
         $systemConfig = $this->createMock(SystemConfigService::class);
@@ -67,7 +72,14 @@ final class AiBotTrackingSubscriberTest extends TestCase
             return new MockResponse('', ['http_code' => 204]);
         });
 
-        return new AiBotTrackingSubscriber(new TrackingSettings($systemConfig), new AiBotTracker($client), $logger);
+        return new AiBotTrackingSubscriber(
+            new TrackingSettings($systemConfig),
+            new AiBotTracker($client),
+            $logger,
+            function (\Closure $task): void {
+                $this->deferred[] = $task;
+            },
+        );
     }
 
     private function response(?string $salesChannelId = self::ID): Response
@@ -193,6 +205,47 @@ final class AiBotTrackingSubscriberTest extends TestCase
         $subscriber->onBeforeSendResponse(new BeforeSendResponseEvent(self::request(), $this->response()));
 
         self::assertSame([], $this->sent, 'sending must wait until the response has been delivered');
+    }
+
+    public function testCacheHitsAreSentByTheDeferredFallbackWithoutTerminate(): void
+    {
+        // Symfony's HttpCache does not dispatch kernel.terminate for cache hits
+        $subscriber = $this->subscriber();
+        $subscriber->onBeforeSendResponse(new BeforeSendResponseEvent(self::request(), $this->response()));
+
+        self::assertSame([], $this->sent);
+        self::assertCount(1, $this->deferred);
+
+        ($this->deferred[0])();
+
+        self::assertCount(1, $this->sent);
+    }
+
+    public function testTerminateAndFallbackTogetherSendOnlyOnce(): void
+    {
+        $subscriber = $this->subscriber();
+        $this->handle($subscriber, self::request(), $this->response());
+        ($this->deferred[0])();
+
+        self::assertCount(1, $this->sent);
+    }
+
+    public function testFallbackIsRegisteredOnlyOncePerProcess(): void
+    {
+        $subscriber = $this->subscriber();
+        $subscriber->onBeforeSendResponse(new BeforeSendResponseEvent(self::request(), $this->response()));
+        $subscriber->onBeforeSendResponse(new BeforeSendResponseEvent(self::request(uri: 'https://shop.example.com/b'), $this->response()));
+
+        self::assertCount(1, $this->deferred);
+        ($this->deferred[0])();
+        self::assertCount(2, $this->sent);
+    }
+
+    public function testNoFallbackIsRegisteredForNonBots(): void
+    {
+        $this->handle($this->subscriber(), self::request('Mozilla/5.0 Chrome/130'), $this->response());
+
+        self::assertSame([], $this->deferred);
     }
 
     public function testResetDropsPendingPayloads(): void

@@ -30,8 +30,11 @@ use WSC\WSCPluginSWMatomo\Tracking\SalesChannelMarker;
  *
  * BeforeSendResponseEvent wird laut Shopware für jede Antwort des HttpCacheKernel ausgelöst:
  * bei Cache-Treffern, Fehlschlägen und mit externem Reverse Proxy (dann nur für Requests, die
- * PHP erreichen). Hier liegt die Payload-Erstellung, gesendet wird erst in kernel.terminate,
- * also nach der Auslieferung. Der Bot wartet nie auf Matomo, Fehler werden nur geloggt.
+ * PHP erreichen). Hier liegt die Payload-Erstellung. Gesendet wird erst nach der Auslieferung:
+ * in kernel.terminate und, weil Symfonys HttpCache bei Cache-Treffern keine terminate-Listener
+ * aufruft, zusätzlich per register_shutdown_function (läuft nach Response::send() bzw.
+ * fastcgi_finish_request()). flush() ist idempotent, der erste Aufruf gewinnt.
+ * Der Bot wartet nie auf Matomo, Fehler werden nur geloggt.
  */
 final class AiBotTrackingSubscriber implements EventSubscriberInterface, ResetInterface
 {
@@ -40,11 +43,26 @@ final class AiBotTrackingSubscriber implements EventSubscriberInterface, ResetIn
      */
     private array $pending = [];
 
+    private bool $deferred = false;
+
+    /**
+     * @var \Closure(\Closure): void
+     */
+    private readonly \Closure $defer;
+
+    /**
+     * @param (\Closure(\Closure): void)|null $defer Führt die übergebene Aufgabe nach der Auslieferung aus
+     *                                              (Standard: register_shutdown_function)
+     */
     public function __construct(
         private readonly TrackingSettings $settings,
         private readonly AiBotTracker $tracker,
         private readonly ?LoggerInterface $logger = null,
+        ?\Closure $defer = null,
     ) {
+        $this->defer = $defer ?? static function (\Closure $task): void {
+            register_shutdown_function($task);
+        };
     }
 
     public static function getSubscribedEvents(): array
@@ -78,6 +96,7 @@ final class AiBotTrackingSubscriber implements EventSubscriberInterface, ResetIn
             }
 
             $this->pending[] = [$config, $this->tracker->createPayload($request, $response, $config)];
+            $this->scheduleFlush();
         } catch (\Throwable $exception) {
             // Tracking must never disturb the response
             $this->logger?->warning('Matomo AI tracking skipped: ' . $exception->getMessage());
@@ -111,6 +130,21 @@ final class AiBotTrackingSubscriber implements EventSubscriberInterface, ResetIn
     public function reset(): void
     {
         $this->pending = [];
+    }
+
+    /**
+     * Fallback for cache hits, where kernel.terminate is not dispatched. Registered once per process.
+     */
+    private function scheduleFlush(): void
+    {
+        if ($this->deferred) {
+            return;
+        }
+
+        $this->deferred = true;
+        ($this->defer)(function (): void {
+            $this->flush();
+        });
     }
 
     private static function isCandidate(Request $request): bool
