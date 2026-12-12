@@ -12,7 +12,13 @@ declare(strict_types=1);
  */
 
 // Unit tests only need the autoloader of a Shopware project (no kernel, no database).
-$autoload = getenv('WSC_AUTOLOAD') ?: '/var/www/html/vendor/autoload.php';
+// Order: explicit env var, the project's own vendor dir (CI), the DDEV shop (local runs).
+$autoload = getenv('WSC_AUTOLOAD') ?: '';
+if ($autoload === '') {
+    $autoload = is_file(dirname(__DIR__) . '/vendor/autoload.php')
+        ? dirname(__DIR__) . '/vendor/autoload.php'
+        : '/var/www/html/vendor/autoload.php';
+}
 $loader = require $autoload;
 
 $loader->addPsr4('WSC\\WSCPluginSWMatomo\\', dirname(__DIR__) . '/src/');
