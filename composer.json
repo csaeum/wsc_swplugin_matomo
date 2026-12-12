@@ -23,8 +23,8 @@
     "extra": {
         "installer-name": "wsc_swplugin_matomo",
         "description": {
-            "de-DE": "Meldet Abrufe von KI-Chatbots (ChatGPT-User, Claude-User, Perplexity-User ...) serverseitig an Matomo (HTTP Tracking API), auch wenn die Seite aus dem HTTP-Cache kommt. Standardmäßig aus, pro Verkaufskanal schaltbar.",
-            "en-GB": "Reports requests of AI chatbots (ChatGPT-User, Claude-User, Perplexity-User ...) server-side to Matomo (HTTP Tracking API), even when the page is served from the HTTP cache. Off by default, switchable per sales channel."
+            "de-DE": "Meldet Abrufe von KI-Chatbots (ChatGPT-User, Claude-User, Perplexity-User) serverseitig an Matomo, auch aus dem HTTP-Cache. Standardmäßig aus, pro Verkaufskanal schaltbar.",
+            "en-GB": "Reports requests of AI chatbots (ChatGPT-User, Claude-User, Perplexity-User) server-side to Matomo, even from the HTTP cache. Off by default, switchable per sales channel."
         },
         "label": {
             "de-DE": "WSC | Matomo AI-Tracking",
