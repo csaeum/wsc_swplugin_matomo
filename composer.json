@@ -1,7 +1,7 @@
 {
     "name": "wsc/wsc-plugin-sw-matomo",
     "description": "WSC | Matomo AI Tracking: reports requests of AI chatbots (ChatGPT-User, Claude-User, Perplexity-User ...) to Matomo server-side, including HTTP cache hits",
-    "version": "2026.12.2",
+    "version": "2026.12.3",
     "type": "shopware-platform-plugin",
     "license": "AGPL-3.0-or-later",
     "authors": [
